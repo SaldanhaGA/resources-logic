@@ -1,0 +1,64 @@
+cabal-version:       2.4
+name:                asymptotic-pbt
+version:             0.1.0.0
+synopsis:            Empirical asymptotic complexity verification with property-based testing
+author:              SaldanhaGA
+maintainer:          gabrielsaldanha373@gmail.com
+build-type:          Simple
+extra-source-files:  CHANGELOG.md
+                   , src/specification.md
+
+common shared-options
+  default-language:  Haskell2010
+  ghc-options:       -Wall -Wcompat
+  build-depends:
+      base >=4.13 && <5
+    , containers
+    , mtl
+    , transformers
+    , QuickCheck
+    , aeson
+    , bytestring
+    , text
+
+library
+  import:            shared-options
+  hs-source-dirs:    src
+  build-tool-depends: alex:alex
+  exposed-modules:
+      Syntax.Syntax
+    , Lexer.Lexer
+    , Parser.Parser
+    -- , Semantics.State
+    , Semantics.CostModel
+    -- , Semantics.Interpreter
+    -- , PBT.Generator
+    -- , PBT.Shrinker
+    -- , PBT.Adversarial
+    -- , Analysis.Schedule
+    -- , Analysis.Calibration
+    -- , Analysis.Trend
+    -- , Analysis.Orchestrator
+    -- , Report.Verdict
+    -- , Report.Formatter
+  build-depends:
+      megaparsec
+    , parser-combinators
+    , array
+
+executable asymptotic-pbt
+  import:            shared-options
+  main-is:           Main.hs
+  hs-source-dirs:    app
+  build-depends:
+      asymptotic-pbt
+    , optparse-applicative
+
+test-suite asymptotic-pbt-test
+  import:            shared-options
+  type:              exitcode-stdio-1.0
+  main-is:           Spec.hs
+  hs-source-dirs:    test
+  build-depends:
+      asymptotic-pbt
+    , hspec
