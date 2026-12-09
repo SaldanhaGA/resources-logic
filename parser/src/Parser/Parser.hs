@@ -69,13 +69,77 @@ pGrowth = do
 
 -------------------------------------------------------------------------------
 
+pArrPattern :: Parser ArrPattern
+pArrPattern = choice
+  [ pPatRandom
+  , pPatSorted
+  , pPatReversed
+  , pPatConst
+  ]
+  where
+    pPatRandom = do
+      matchLex TRandom
+      matchLex TLBracket
+      lo <- aexp
+      matchLex TRange
+      hi <- aexp
+      matchLex TRBracket
+      return (PatRandom lo hi)
+
+    pPatSorted = do
+      matchLex TSorted
+      matchLex TLBracket
+      lo <- aexp
+      matchLex TRange
+      hi <- aexp
+      matchLex TRBracket
+      return (PatSorted lo hi)
+
+    pPatReversed = do
+      matchLex TReversed
+      matchLex TLBracket
+      lo <- aexp
+      matchLex TRange
+      hi <- aexp
+      matchLex TRBracket
+      return (PatReversed lo hi)
+
+    pPatConst = do
+      matchLex TConst
+      matchLex TLParen
+      val <- aexp
+      matchLex TRParen
+      return (PatConst val)
+
 pInputGen :: Parser InputGen
 pInputGen = do
   v <- pVar
   matchLex TAssign
-  e <- aexp
+  gen <- choice
+    [ pGenChoose v
+    , pGenArray v
+    , GenAssign v <$> aexp
+    ]
   optional (matchLex TSemi)
-  return (GenAssign v e)
+  return gen
+  where
+    pGenChoose v = do
+      matchLex TChoose
+      matchLex TLBracket
+      lo <- aexp
+      matchLex TRange
+      hi <- aexp
+      matchLex TRBracket
+      return (GenChoose v lo hi)
+
+    pGenArray v = do
+      matchLex TArray
+      matchLex TLParen
+      len <- aexp
+      matchLex TComma
+      pat <- pArrPattern
+      matchLex TRParen
+      return (GenArray v len pat)
 
 pSpec :: Parser Spec
 pSpec = do

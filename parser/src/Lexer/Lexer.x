@@ -19,6 +19,15 @@ tokens :-
       <0> "inputs"      {simpleToken TInputs}
       <0> "complexity"  {simpleToken TComplexity}
 
+      <0> "choose"      {simpleToken TChoose}
+      <0> ".."          {simpleToken TRange}
+      <0> "array"       {simpleToken TArray}
+      <0> "random"      {simpleToken TRandom}
+      <0> "sorted"      {simpleToken TSorted}
+      <0> "reversed"    {simpleToken TReversed}
+      <0> "const"       {simpleToken TConst}
+      <0> ","           {simpleToken TComma}
+
       <0> "O"           {simpleToken TO}
       <0> "log"         {simpleToken TLog}
 
@@ -87,6 +96,16 @@ data Lexeme
   | TComplexity
   | TO
   | TLog
+
+  -- Geradores (InputGen)
+  | TChoose
+  | TRange
+  | TArray
+  | TRandom
+  | TSorted
+  | TReversed
+  | TConst
+  | TComma
 
   -- Comandos
   | TSkip

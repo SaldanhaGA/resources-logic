@@ -16,8 +16,17 @@ data Spec
 
 type Var = String
 
+data ArrPattern
+    = PatRandom AExp AExp
+    | PatSorted AExp AExp
+    | PatReversed AExp AExp
+    | PatConst AExp
+    deriving (Eq, Show)
+
 data InputGen
     = GenAssign Var AExp
+    | GenChoose Var AExp AExp
+    | GenArray Var AExp ArrPattern
     deriving (Eq, Show)
 
 data Growth
