@@ -20,6 +20,7 @@ type Var = String
 data InputGen
     = GenAssign Var AExp
     | GenChoose Var AExp AExp
+    | GenArray  Var AExp AExp AExp
     deriving (Eq, Show)
 
 data Growth
