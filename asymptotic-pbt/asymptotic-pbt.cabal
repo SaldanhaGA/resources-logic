@@ -36,7 +36,7 @@ library
     , PBT.Shrinker
     , PBT.Adversarial
     , Analysis.Schedule
-    -- , Analysis.Calibration
+    , Analysis.Calibration
     -- , Analysis.Trend
     -- , Analysis.Orchestrator
     -- , Report.Verdict
