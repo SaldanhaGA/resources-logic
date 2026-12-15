@@ -35,7 +35,7 @@ library
     , PBT.Generator
     , PBT.Shrinker
     , PBT.Adversarial
-    -- , Analysis.Schedule
+    , Analysis.Schedule
     -- , Analysis.Calibration
     -- , Analysis.Trend
     -- , Analysis.Orchestrator
