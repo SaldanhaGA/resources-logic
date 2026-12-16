@@ -37,7 +37,7 @@ library
     , PBT.Adversarial
     , Analysis.Schedule
     , Analysis.Calibration
-    -- , Analysis.Trend
+    , Analysis.Trend
     -- , Analysis.Orchestrator
     -- , Report.Verdict
     -- , Report.Formatter
