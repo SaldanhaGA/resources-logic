@@ -24,7 +24,7 @@ common shared-options
 library
   import:            shared-options
   hs-source-dirs:    src
-  build-tool-depends: alex:alex
+  build-tool-depends: alex:alex >= 3.2.7
   exposed-modules:
       Syntax.Syntax
     , Lexer.Lexer
@@ -63,10 +63,11 @@ executable asymptotic-pbt-wasm
   hs-source-dirs:    wasm
   build-depends:
       asymptotic-pbt
+    , ghc-experimental
   ghc-options:
     -no-hs-main
     -optl-mexec-model=reactor
-    -optl-Wl,--export=verifyJson
+    -optl-Wl,--export=hs_init,--export=verifyJson
 
 test-suite asymptotic-pbt-test
   import:            shared-options

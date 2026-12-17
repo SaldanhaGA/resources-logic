@@ -1,8 +1,8 @@
 {-# LANGUAGE ForeignFunctionInterface #-}
 module WasmEntry (verifyJson) where
 
-import GHC.Wasm.Prim (JSString, fromJSString, toJSString)
-import Data.Aeson (eitherDecodeStrict, encode)
+import GHC.Wasm.Prim (JSString(..), fromJSString, toJSString)
+import Data.Aeson (eitherDecodeStrict)
 import qualified Data.ByteString.Lazy.Char8 as BL
 import qualified Data.ByteString.Char8 as B
 import Test.QuickCheck (generate)
