@@ -54,6 +54,19 @@ executable asymptotic-pbt
       asymptotic-pbt
     , optparse-applicative
 
+executable asymptotic-pbt-wasm
+  import:            shared-options
+  if !arch(wasm32)
+    buildable:       False
+  main-is:           WasmEntry.hs
+  hs-source-dirs:    wasm
+  build-depends:
+      asymptotic-pbt
+  ghc-options:
+    -no-hs-main
+    -optl-mexec-model=reactor
+    -optl-Wl,--export=verifyJson
+
 test-suite asymptotic-pbt-test
   import:            shared-options
   type:              exitcode-stdio-1.0
