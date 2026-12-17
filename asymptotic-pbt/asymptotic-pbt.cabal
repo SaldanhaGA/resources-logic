@@ -38,7 +38,7 @@ library
     , Analysis.Schedule
     , Analysis.Calibration
     , Analysis.Trend
-    -- , Analysis.Orchestrator
+    , Analysis.Orchestrator
     -- , Report.Verdict
     -- , Report.Formatter
   build-depends:

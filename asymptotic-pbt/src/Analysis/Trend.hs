@@ -104,6 +104,7 @@ tieCorrection rs = sum [ t * (t - 1) * (2 * t + 5) | t <- groupSizes rs, t > 1 ]
           rest = filter (\y -> abs (y - x) >= 1e-12) xs
       in fromIntegral same : groupSizes rest
 
+-- Phi(z) (aproximação de Abramowitz & Stegun)
 phi :: Double -> Double
 phi z = 0.5 * (1.0 + erfApprox (z / sqrt 2.0))
   where
