@@ -24,28 +24,28 @@ data CLIOptions = CLIOptions
 
 cliParser :: Parser CLIOptions
 cliParser = CLIOptions
-  <$> argument str (metavar "FILE" <> help "Programa anotado (.prog)")
-  <*> optional (strOption (long "cost-model" <> short 'c' <> metavar "JSON" <> help "Arquivo JSON com pesos do modelo de custo"))
-  <*> option auto (long "samples" <> short 's' <> value 50 <> showDefault <> help "Amostras por tamanho n")
-  <*> option auto (long "adv-steps" <> short 'a' <> value 25 <> showDefault <> help "Passos de busca adversarial por n")
-  <*> option auto (long "slack" <> value 2.0 <> showDefault <> help "Fator de folga s na calibracao")
-  <*> optional (option auto (long "n-max" <> metavar "INT" <> help "Tamanho maximo n_max"))
-  <*> switch (long "csv" <> help "Imprime tabela de observacoes em formato CSV")
+  <$> argument str (metavar "FILE" <> help "Annotated program (.prog)")
+  <*> optional (strOption (long "cost-model" <> short 'c' <> metavar "JSON" <> help "JSON file containing cost model weights"))
+  <*> option auto (long "samples" <> short 's' <> value 50 <> showDefault <> help "Number of samples per input size n")
+  <*> option auto (long "adv-steps" <> short 'a' <> value 25 <> showDefault <> help "Number of adversarial search steps per n")
+  <*> option auto (long "slack" <> value 2.0 <> showDefault <> help "Slack factor s used in calibration")
+  <*> optional (option auto (long "n-max" <> metavar "INT" <> help "Maximum input size n_max"))
+  <*> switch (long "csv" <> help "Prints the observation table in CSV format")
 
 main :: IO ()
 main = do
   opts <- execParser (info (cliParser <**> helper)
-            (fullDesc <> progDesc "Verificacao empirica de complexidade assintotica com PBT"))
+            (fullDesc <> progDesc "Empirical verification of asymptotic complexity using PBT"))
   cm <- loadModel (optCostFile opts)
   src <- readFile (optFile opts)
   case lexer src of
     Left lexErr -> do
-      hPutStrLn stderr ("Erro lexico: " ++ lexErr)
+      hPutStrLn stderr ("Lexical error: " ++ lexErr)
       exitWith (ExitFailure 4)
     Right toks ->
       case parseProgram (optFile opts) toks of
         Left parseErr -> do
-          hPutStrLn stderr ("Erro sintatico: " ++ show parseErr)
+          hPutStrLn stderr ("Syntax error: " ++ show parseErr)
           exitWith (ExitFailure 4)
         Right prog -> do
           let cfg = defaultRunConfig
@@ -65,6 +65,6 @@ main = do
       res <- loadCostModel path
       case res of
         Left err -> do
-          hPutStrLn stderr ("Erro no modelo de custo JSON: " ++ err)
+          hPutStrLn stderr ("Error in JSON cost model: " ++ err)
           exitWith (ExitFailure 4)
         Right m -> pure m
