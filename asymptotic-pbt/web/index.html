@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>asymptotic-pbt</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --muted: #656d76;
+      --accent: #0969da;
+      --ok-bg: #dafbe1; --ok-fg: #1a7f37;
+      --warn-bg: #fff8c5; --warn-fg: #9a6700;
+      --err-bg: #ffebe9; --err-fg: #cf222e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      padding: 1rem 1.5rem;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    #status { font-size: 0.85rem; color: var(--muted); }
+    main {
+      max-width: 1280px;
+      margin: 1.25rem auto;
+      padding: 0 1rem;
+      display: grid;
+      grid-template-columns: minmax(340px, 1fr) minmax(380px, 1.2fr);
+      gap: 1.25rem;
+    }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    label { font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.25rem; }
+    textarea, input, select {
+      width: 100%;
+      padding: 0.5rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text);
+    }
+    textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      resize: vertical;
+    }
+    .params-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+    }
+    .row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+    button {
+      padding: 0.55rem 1rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-fg); }
+    .badge-err { background: var(--err-bg); color: var(--err-fg); }
+    .callout {
+      padding: 0.7rem 0.85rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.88rem;
+    }
+    .callout strong { display: block; margin-bottom: 0.2rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      text-align: right;
+      padding: 0.4rem 0.6rem;
+      border-bottom: 1px solid var(--border);
+    }
+    th:first-child, td:first-child { text-align: left; }
+    #chart-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>asymptotic-pbt</h1>
+    <div id="status">Pronto</div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div>
+        <label for="example-select">Exemplos prontos</label>
+        <select id="example-select">
+          <option value="div-consistent">division — O(n), constant 12 from 3 (consistente)</option>
+          <option value="div-violated">division — O(n), constant 11 from 3 (limite violado)</option>
+          <option value="div-trend">division — O(1), constant 100000 from 3 (tendência acima)</option>
+          <option value="div-calibrated">division — O(n) com calibração automática</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="source-editor">Programa (.prog)</label>
+        <textarea id="source-editor" rows="13" spellcheck="false"></textarea>
+      </div>
+
+      <div class="params-grid">
+        <div>
+          <label for="param-samples">samples</label>
+          <input id="param-samples" type="number" min="1" value="50" />
+        </div>
+        <div>
+          <label for="param-adv">advSteps</label>
+          <input id="param-adv" type="number" min="0" value="25" />
+        </div>
+        <div>
+          <label for="param-slack">slack (s)</label>
+          <input id="param-slack" type="number" min="1" step="0.1" value="2.0" />
+        </div>
+        <div>
+          <label for="param-nmax">nMax (opcional)</label>
+          <input id="param-nmax" type="number" min="2" placeholder="padrão da classe" />
+        </div>
+      </div>
+
+      <div>
+        <label for="cost-model-file">CostModel JSON (opcional — upload ou edição abaixo)</label>
+        <input id="cost-model-file" type="file" accept=".json,application/json" />
+        <textarea id="cost-model-json" rows="4" spellcheck="false" placeholder='Deixe vazio para usar o modelo unitário padrão' style="margin-top:0.4rem"></textarea>
+      </div>
+
+      <div class="row">
+        <button id="run-btn" class="primary">Verificar programa</button>
+        <button id="csv-btn" disabled>Baixar CSV</button>
+      </div>
+    </section>
+
+    <section class="card" id="output-panel">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <strong id="out-title">Aguardando execução</strong>
+          <div id="out-meta" style="font-size:0.85rem;color:var(--muted)"></div>
+        </div>
+        <span id="out-badge" class="badge hidden"></span>
+      </div>
+
+      <div id="out-message" class="callout hidden"></div>
+      <div id="out-witness" class="callout hidden"></div>
+
+      <div id="chart-wrap" class="hidden">
+        <div style="font-size:0.82rem;color:var(--muted);margin-bottom:0.35rem">
+          Escala log-log: <span style="color:#0969da;font-weight:600">● M(n) observado</span>
+          &nbsp;|&nbsp; <span style="color:#cf222e;font-weight:600">--- c · g(n) limite</span>
+        </div>
+        <svg id="loglog-chart" viewBox="0 0 560 300" aria-label="Gráfico log-log de M(n) versus c*g(n)"></svg>
+      </div>
+
+      <div id="table-wrap" class="hidden">
+        <table>
+          <thead>
+            <tr>
+              <th>n</th>
+              <th>M(n)</th>
+              <th>M(n)/g(n)</th>
+            </tr>
+          </thead>
+          <tbody id="obs-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
