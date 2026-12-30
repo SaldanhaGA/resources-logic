@@ -1,4 +1,5 @@
 const EXAMPLES = {
+  custom: "",
   "div-consistent": `program division
 size n
 inputs {
