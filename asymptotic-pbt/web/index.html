@@ -141,15 +141,27 @@
   <main>
     <section class="card">
       <div>
-        <label for="example-select">Predefined Examples</label>
-        <select id="example-select">
-          <option value="custom">Blank / Custom program</option>
-          <option value="div-consistent">division — O(n), constant 12 from 3 (consistent)</option>
-          <option value="div-violated">division — O(n), constant 11 from 3 (bound violated)</option>
-          <option value="div-trend">division — O(1), constant 100000 from 3 (upward trend)</option>
-          <option value="div-calibrated">division — O(n) with automatic calibration</option>
-        </select>
-      </div>
+  <label for="example-select">Predefined Examples</label>
+  <select id="example-select">
+    <option value="custom">Blank / Custom program</option>
+
+    <optgroup label="Division (O(n))">
+      <option value="div-consistent" selected>division — O(n), constant 12 from 3 (consistent)</option>
+      <option value="div-violated">division — O(n), constant 11 from 3 (bound violated)</option>
+      <option value="div-trend">division — O(1), constant 100000 from 3 (upward trend)</option>
+      <option value="div-calibrated">division — O(n) with automatic calibration</option>
+    </optgroup>
+
+    <optgroup label="ResourcesLogic Examples">
+      <option value="halving">halving — O(log n), constant 12 from 2</option>
+      <option value="nlogn">nlogn — O(n log n), constant 20 from 4</option>
+      <option value="nested">nested — O(n²), constant 20 from 2</option>
+      <option value="quadratic-sum">quadraticSum — O(n²), constant 20 from 2</option>
+      <option value="range-filter">rangeFilter — O(n), constant 28 from 2</option>
+      <option value="sequential">sequential — O(n), constant 20 from 2</option>
+    </optgroup>
+  </select>
+</div>
 
       <div>
         <label for="source-editor">Program (.prog)</label>

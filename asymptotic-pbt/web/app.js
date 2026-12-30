@@ -14,6 +14,7 @@ while (m <= r) do {
   r := r - m;
   q := q + 1
 }`,
+
   "div-violated": `program division
 size n
 inputs {
@@ -28,6 +29,7 @@ while (m <= r) do {
   r := r - m;
   q := q + 1
 }`,
+
   "div-trend": `program division
 size n
 inputs {
@@ -42,6 +44,7 @@ while (m <= r) do {
   r := r - m;
   q := q + 1
 }`,
+
   "div-calibrated": `program division
 size n
 inputs {
@@ -54,6 +57,108 @@ complexity O(n)
 while (m <= r) do {
   r := r - m;
   q := q + 1
+}`,
+
+  halving: `program halving
+size n
+inputs {
+  m := n;
+}
+complexity O(log n)
+constant 12 from 2
+while (m > 1) do {
+  m := m / 2
+}`,
+
+  nlogn: `program nlogn
+size n
+inputs {
+  n := n;
+  i := 0;
+  m := 0;
+}
+complexity O(n log n)
+constant 20 from 4
+while (i < n) do {
+  m := n;
+  while (m > 1) do {
+    m := m / 2
+  };
+  i := i + 1
+}`,
+
+  nested: `program nested
+size n
+inputs {
+  n := n;
+  i := 0;
+  j := 0;
+}
+complexity O(n^2)
+constant 20 from 2
+while (i < n) do {
+  j := 0;
+  while (j < n) do {
+    j := j + 1
+  };
+  i := i + 1
+}`,
+
+  "quadratic-sum": `program quadraticSum
+size n
+inputs {
+  n := n;
+  s := 0;
+  i := 0;
+  k := 0;
+}
+complexity O(n^2)
+constant 20 from 2
+while (i < n) do {
+  k := 0;
+  while (k < n) do {
+    s := s + 1;
+    k := k + 1
+  };
+  i := i + 1
+}`,
+
+  "range-filter": `program rangeFilter
+size n
+inputs {
+  n := n;
+  i := 0;
+  j := 0;
+  l := choose [0 .. n];
+  u := choose [l .. n];
+  x := choose [0 .. n];
+}
+complexity O(n)
+constant 28 from 2
+while (i < n) do {
+  if (l <= x && x <= u) then {
+    j := j + 1
+  } else {
+    j := j + 0
+  };
+  i := i + 1
+}`,
+
+  sequential: `program sequential
+size n
+inputs {
+  n := n;
+  i := 0;
+  j := 0;
+}
+complexity O(n)
+constant 20 from 2
+while (i < n) do {
+  i := i + 1
+};
+j := 0;
+while (j < n) do {
+  j := j + 1
 }`,
 };
 
@@ -266,9 +371,24 @@ function renderLogLogChart(obs, annotation, constant) {
     .map((p, i) => `${i === 0 ? "M" : "L"} ${sx(p.n).toFixed(1)} ${sy(p.bound).toFixed(1)}`)
     .join(" ");
 
-  const xTicks = points.map((p) =>
-    `<text x="${sx(p.n).toFixed(1)}" y="${H - 22}" text-anchor="middle" font-size="10" fill="#656d76">${p.n}</text>`
-  ).join("");
+  const formatXTicks = (n) => {
+    const exp = Math.log2(n);
+    if (Number.isInteger(exp) && exp >= 0) {
+      return `2<tspan dy="-4" font-size="7">${exp}</tspan>`;
+    }
+    return n >= 1000 ? n.toExponential(0) : `${n}`;
+  };
+
+  const minSpacing = 22;
+  const stride = Math.max(1, Math.ceil((points.length * minSpacing) / innerW));
+
+  const xTicks = points
+    .filter((_, i) => i % stride === 0 || i === points.length - 1)
+    .map((p) => {
+      const x = sx(p.n).toFixed(1);
+      return `<text x="${x}" y="${H - 22}" text-anchor="middle" font-size="9.5" fill="#656d76">${formatXTicks(p.n)}</text>`;
+    })
+    .join("");
 
   const yTickSteps = 4;
   let yTicks = "";
@@ -297,7 +417,7 @@ function renderLogLogChart(obs, annotation, constant) {
     <path d="${mPath}" fill="none" stroke="#0969da" stroke-width="2" />
     ${dots}
     ${xTicks}
-    <text x="${pad.left + innerW / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#1f2328">n (escala log)</text>
+    <text x="${pad.left + innerW / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#1f2328">n (escala log, potências de 2)</text>
     <text x="14" y="${pad.top + innerH / 2}" text-anchor="middle" font-size="11" fill="#1f2328" transform="rotate(-90 14 ${pad.top + innerH / 2})">Custo (escala log)</text>
   `;
 }
