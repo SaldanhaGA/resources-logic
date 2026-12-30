@@ -35,12 +35,12 @@ library
     , PBT.Generator
     , PBT.Shrinker
     , PBT.Adversarial
-    -- , Analysis.Schedule
-    -- , Analysis.Calibration
-    -- , Analysis.Trend
-    -- , Analysis.Orchestrator
-    -- , Report.Verdict
-    -- , Report.Formatter
+    , Analysis.Schedule
+    , Analysis.Calibration
+    , Analysis.Trend
+    , Analysis.Orchestrator
+    , Report.Verdict
+    , Report.Formatter
   build-depends:
       megaparsec
     , parser-combinators
