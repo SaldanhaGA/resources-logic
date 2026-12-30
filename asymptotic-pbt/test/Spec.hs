@@ -1,10 +1,14 @@
 module Main (main) where
 
 import Test.Hspec
+import Test.QuickCheck (generate)
+
 import Syntax.Syntax
 import Semantics.State
 import Semantics.CostModel
 import Semantics.Interpreter
+import PBT.Shrinker
+import PBT.Adversarial
 
 divisionStmt :: Stmt
 divisionStmt =
@@ -38,4 +42,30 @@ main = hspec $ do
     it "immediately stops when the budget K is exceeded" $ do
       let st0 = fromVars [("n", 100), ("m", 1), ("r", 100), ("q", 0)]
           res = evalStmt unitModel 50 divisionStmt st0
-      res `shouldBe` Left (BudgetExceeded 58)
+      res `shouldBe` Left (BudgetExceeded 51)
+    
+    it "hill climbing finds the worst case, m = 1, in the division, while the shrinker preserves support" $ do
+      let spec = Spec "division" "n"
+                   [ GenAssign "n" (Var "n")
+                   , GenChoose "m" (Num 1) (Add (Var "n") (Num 1))
+                   , GenAssign "r" (Var "n")
+                   , GenAssign "q" (Num 0)
+                   ] Lin (Just (11.0, 3))
+          prog = Program spec divisionStmt
+      case transferSeed spec 32 (fromVars [("m", 20)]) of
+        Nothing -> expectationFailure "transferSeed returned Nothing"
+        Just (st0, env0) -> do
+          res <- generate $
+            hillClimbProg unitModel 10000 prog 32 env0 30 (st0, 11 * (32 `quot` 20) + 3)
+          case res of
+            Right (worstSt, worstCost) -> do
+              getVar "m" worstSt `shouldBe` 1
+              worstCost `shouldBe` 11 * 32 + 3
+              let ce = shrinkCounterexample spec 3
+                         (\nVal s -> case evalStmt unitModel 10000 divisionStmt s of
+                                       Right r | finalCost r > 11 * nVal -> Just (finalCost r)
+                                       _ -> Nothing)
+                         (Counterexample 32 worstSt worstCost)
+              ceSize ce `shouldBe` 3
+              getVar "m" (ceState ce) `shouldBe` 1
+            Left err -> expectationFailure (show err)
