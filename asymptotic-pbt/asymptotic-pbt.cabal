@@ -29,9 +29,9 @@ library
       Syntax.Syntax
     , Lexer.Lexer
     , Parser.Parser
-    -- , Semantics.State
+    , Semantics.State
     , Semantics.CostModel
-    -- , Semantics.Interpreter
+    , Semantics.Interpreter
     -- , PBT.Generator
     -- , PBT.Shrinker
     -- , PBT.Adversarial
