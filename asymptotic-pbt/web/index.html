@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -135,23 +135,23 @@
 <body>
   <header>
     <h1>asymptotic-pbt</h1>
-    <div id="status">Pronto</div>
+    <div id="status">Ready</div>
   </header>
 
   <main>
     <section class="card">
       <div>
-        <label for="example-select">Exemplos prontos</label>
+        <label for="example-select">Predefined Examples</label>
         <select id="example-select">
-          <option value="div-consistent">division — O(n), constant 12 from 3 (consistente)</option>
-          <option value="div-violated">division — O(n), constant 11 from 3 (limite violado)</option>
-          <option value="div-trend">division — O(1), constant 100000 from 3 (tendência acima)</option>
-          <option value="div-calibrated">division — O(n) com calibração automática</option>
+          <option value="div-consistent">division — O(n), constant 12 from 3 (consistent)</option>
+          <option value="div-violated">division — O(n), constant 11 from 3 (bound violated)</option>
+          <option value="div-trend">division — O(1), constant 100000 from 3 (upward trend)</option>
+          <option value="div-calibrated">division — O(n) with automatic calibration</option>
         </select>
       </div>
 
       <div>
-        <label for="source-editor">Programa (.prog)</label>
+        <label for="source-editor">Program (.prog)</label>
         <textarea id="source-editor" rows="13" spellcheck="false"></textarea>
       </div>
 
@@ -169,27 +169,27 @@
           <input id="param-slack" type="number" min="1" step="0.1" value="2.0" />
         </div>
         <div>
-          <label for="param-nmax">nMax (opcional)</label>
-          <input id="param-nmax" type="number" min="2" placeholder="padrão da classe" />
+          <label for="param-nmax">nMax (optional)</label>
+          <input id="param-nmax" type="number" min="2" placeholder="class default" />
         </div>
       </div>
 
       <div>
-        <label for="cost-model-file">CostModel JSON (opcional — upload ou edição abaixo)</label>
+        <label for="cost-model-file">CostModel JSON (optional — upload or edit below)</label>
         <input id="cost-model-file" type="file" accept=".json,application/json" />
-        <textarea id="cost-model-json" rows="4" spellcheck="false" placeholder='Deixe vazio para usar o modelo unitário padrão' style="margin-top:0.4rem"></textarea>
+        <textarea id="cost-model-json" rows="4" spellcheck="false" placeholder='Leave empty to use the default unit cost model' style="margin-top:0.4rem"></textarea>
       </div>
 
       <div class="row">
-        <button id="run-btn" class="primary">Verificar programa</button>
-        <button id="csv-btn" disabled>Baixar CSV</button>
+        <button id="run-btn" class="primary">Verify Program</button>
+        <button id="csv-btn" disabled>Download CSV</button>
       </div>
     </section>
 
     <section class="card" id="output-panel">
       <div class="row" style="justify-content:space-between">
         <div>
-          <strong id="out-title">Aguardando execução</strong>
+          <strong id="out-title">Waiting for execution</strong>
           <div id="out-meta" style="font-size:0.85rem;color:var(--muted)"></div>
         </div>
         <span id="out-badge" class="badge hidden"></span>
@@ -200,10 +200,10 @@
 
       <div id="chart-wrap" class="hidden">
         <div style="font-size:0.82rem;color:var(--muted);margin-bottom:0.35rem">
-          Escala log-log: <span style="color:#0969da;font-weight:600">● M(n) observado</span>
-          &nbsp;|&nbsp; <span style="color:#cf222e;font-weight:600">--- c · g(n) limite</span>
+          Log-log scale: <span style="color:#0969da;font-weight:600">● Observed M(n)</span>
+          &nbsp;|&nbsp; <span style="color:#cf222e;font-weight:600">--- c · g(n) bound</span>
         </div>
-        <svg id="loglog-chart" viewBox="0 0 560 300" aria-label="Gráfico log-log de M(n) versus c*g(n)"></svg>
+        <svg id="loglog-chart" viewBox="0 0 560 300" aria-label="Log-log plot of M(n) versus c*g(n)"></svg>
       </div>
 
       <div id="table-wrap" class="hidden">
