@@ -24,23 +24,24 @@ common shared-options
 library
   import:            shared-options
   hs-source-dirs:    src
-  build-tool-depends: alex:alex
+  build-tool-depends: alex:alex >= 3.2.7
   exposed-modules:
       Syntax.Syntax
     , Lexer.Lexer
     , Parser.Parser
-    -- , Semantics.State
+    , Semantics.State
     , Semantics.CostModel
-    -- , Semantics.Interpreter
-    -- , PBT.Generator
-    -- , PBT.Shrinker
-    -- , PBT.Adversarial
-    -- , Analysis.Schedule
-    -- , Analysis.Calibration
-    -- , Analysis.Trend
-    -- , Analysis.Orchestrator
-    -- , Report.Verdict
-    -- , Report.Formatter
+    , Semantics.Interpreter
+    , PBT.Generator
+    , PBT.Shrinker
+    , PBT.Adversarial
+    , Analysis.Schedule
+    , Analysis.Calibration
+    , Analysis.Trend
+    , Analysis.Orchestrator
+    , Report.Verdict
+    , Report.Formatter
+    , Report.Json
   build-depends:
       megaparsec
     , parser-combinators
@@ -53,6 +54,20 @@ executable asymptotic-pbt
   build-depends:
       asymptotic-pbt
     , optparse-applicative
+
+executable asymptotic-pbt-wasm
+  import:            shared-options
+  if !arch(wasm32)
+    buildable:       False
+  main-is:           WasmEntry.hs
+  hs-source-dirs:    wasm
+  build-depends:
+      asymptotic-pbt
+    , ghc-experimental
+  ghc-options:
+    -no-hs-main
+    -optl-mexec-model=reactor
+    -optl-Wl,--export=hs_init,--export=verifyJson
 
 test-suite asymptotic-pbt-test
   import:            shared-options
