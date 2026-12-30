@@ -172,6 +172,7 @@ const els = {
   nMax: document.getElementById("param-nmax"),
   cmFile: document.getElementById("cost-model-file"),
   cmJson: document.getElementById("cost-model-json"),
+  downloadCmBtn: document.getElementById("download-cm-btn"),
   runBtn: document.getElementById("run-btn"),
   csvBtn: document.getElementById("csv-btn"),
   outTitle: document.getElementById("out-title"),
@@ -185,16 +186,64 @@ const els = {
   tbody: document.getElementById("obs-tbody"),
 };
 
-els.sourceEditor.value = EXAMPLES[els.exampleSelect.value];
+els.sourceEditor.value = EXAMPLES[els.exampleSelect.value] ?? "";
 
 els.exampleSelect.addEventListener("change", () => {
-  els.sourceEditor.value = EXAMPLES[els.exampleSelect.value] || "";
+  els.sourceEditor.value = EXAMPLES[els.exampleSelect.value] ?? "";
 });
+
+const DEFAULT_COST_MODEL = {
+  cst: 1,
+  var: 1,
+  array: 1,
+  add: 1,
+  sub: 1,
+  mul: 1,
+  divCost: 1,
+  pow: 1,
+  bool: 1,
+  eq: 1,
+  ne: 1,
+  lt: 1,
+  gt: 1,
+  le: 1,
+  ge: 1,
+  neg: 1,
+  andCost: 1,
+  orCost: 1,
+  skip: 1,
+  assignV: 1,
+  assignA: 1,
+};
 
 els.cmFile.addEventListener("change", async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
   els.cmJson.value = await file.text();
+});
+
+els.downloadCmBtn.addEventListener("click", () => {
+  const raw = els.cmJson.value.trim();
+
+  let formatted;
+  if (raw.length === 0) {
+    formatted = JSON.stringify(DEFAULT_COST_MODEL, null, 2) + "\n";
+  } else {
+    try {
+      formatted = JSON.stringify(JSON.parse(raw), null, 2) + "\n";
+    } catch (err) {
+      renderError(`CostModel JSON inválido: ${err.message}`);
+      return;
+    }
+  }
+
+  const blob = new Blob([formatted], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = raw.length === 0 ? "unit-cost-model.json" : "cost-model.json";
+  a.click();
+  URL.revokeObjectURL(url);
 });
 
 const worker = new Worker("./worker.js", { type: "module" });
