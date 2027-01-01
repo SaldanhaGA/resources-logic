@@ -232,7 +232,7 @@ els.downloadCmBtn.addEventListener("click", () => {
     try {
       formatted = JSON.stringify(JSON.parse(raw), null, 2) + "\n";
     } catch (err) {
-      renderError(`CostModel JSON inválido: ${err.message}`);
+      renderError(`Invalid CostModel JSON: ${err.message}`);
       return;
     }
   }
@@ -258,11 +258,11 @@ worker.onmessage = (event) => {
   }
   els.runBtn.disabled = false;
   if (msg.type === "error") {
-    els.status.textContent = "Erro no Worker";
+    els.status.textContent = "Worker error";
     renderError(msg.error);
     return;
   }
-  els.status.textContent = `Concluído (exit code ${msg.data.exitCode})`;
+  els.status.textContent = `Completed (exit code ${msg.data.exitCode})`;
   renderReport(msg.data);
 };
 
@@ -273,7 +273,7 @@ els.runBtn.addEventListener("click", () => {
     try {
       costModel = JSON.parse(cmRaw);
     } catch (err) {
-      renderError(`CostModel JSON inválido: ${err.message}`);
+      renderError(`Invalid CostModel JSON: ${err.message}`);
       return;
     }
   }
@@ -289,7 +289,7 @@ els.runBtn.addEventListener("click", () => {
   };
 
   els.runBtn.disabled = true;
-  els.status.textContent = "Enviando para o Web Worker...";
+  els.status.textContent = "Sending to Web Worker...";
   worker.postMessage({ id: ++reqCounter, payload });
 });
 
@@ -329,11 +329,11 @@ function growthValue(annotation, n) {
 function renderError(message) {
   lastReport = null;
   els.csvBtn.disabled = true;
-  els.outTitle.textContent = "Falha na execução";
+  els.outTitle.textContent = "Execution failed";
   els.outMeta.textContent = "";
-  els.outBadge.textContent = "erro";
+  els.outBadge.textContent = "error";
   els.outBadge.className = "badge badge-err";
-  els.outMessage.innerHTML = `<strong>Detalhes</strong>${escapeHtml(message)}`;
+  els.outMessage.innerHTML = `<strong>Details</strong>${escapeHtml(message)}`;
   els.outMessage.classList.remove("hidden");
   els.outWitness.classList.add("hidden");
   els.chartWrap.classList.add("hidden");
@@ -342,16 +342,16 @@ function renderError(message) {
 
 function renderReport(rep) {
   lastReport = rep;
-  els.outTitle.textContent = rep.programName || "Programa";
+  els.outTitle.textContent = rep.programName || "Program";
   els.outMeta.textContent = rep.ok
-    ? `${rep.annotation} · c = ${rep.constant.toFixed(4)} (n0 = ${rep.n0}, ${rep.calibrated ? "calibrado" : "fixado"})`
-    : "Erro de entrada / parse";
+    ? `${rep.annotation} · c = ${rep.constant.toFixed(4)} (n0 = ${rep.n0}, ${rep.calibrated ? "calibrated" : "fixed"})`
+    : "Input / parse error";
 
   els.outBadge.textContent = rep.verdict;
   els.outBadge.className = `badge ${badgeClass(rep.exitCode, rep.verdict)}`;
 
-  const diagText = rep.diagnosis ? ` (melhor ajuste: ${rep.diagnosis})` : "";
-  const msgTitle = rep.verdict === "consistente" ? "Ressalva lógica" : "Diagnóstico / Nota";
+  const diagText = rep.diagnosis ? ` (best fit: ${rep.diagnosis})` : "";
+  const msgTitle = rep.verdict === "consistente" ? "Logical caveat" : "Diagnosis / Note";
   els.outMessage.innerHTML = `<strong>${msgTitle}</strong>${escapeHtml(rep.message + diagText)}`;
   els.outMessage.classList.remove("hidden");
 
@@ -360,9 +360,9 @@ function renderReport(rep) {
       .map(([k, v]) => `${k}=${v}`)
       .join(", ");
     els.outWitness.innerHTML =
-      `<strong>Contraexemplo reduzido</strong>` +
-      `n = ${rep.witness.size}, custo = ${rep.witness.cost}` +
-      (statePairs ? ` · estado: <code>${escapeHtml(statePairs)}</code>` : "");
+      `<strong>Reduced counterexample</strong>` +
+      `n = ${rep.witness.size}, cost = ${rep.witness.cost}` +
+      (statePairs ? ` · state: <code>${escapeHtml(statePairs)}</code>` : "");
     els.outWitness.classList.remove("hidden");
   } else {
     els.outWitness.classList.add("hidden");
@@ -466,8 +466,8 @@ function renderLogLogChart(obs, annotation, constant) {
     <path d="${mPath}" fill="none" stroke="#0969da" stroke-width="2" />
     ${dots}
     ${xTicks}
-    <text x="${pad.left + innerW / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#1f2328">n (escala log, potências de 2)</text>
-    <text x="14" y="${pad.top + innerH / 2}" text-anchor="middle" font-size="11" fill="#1f2328" transform="rotate(-90 14 ${pad.top + innerH / 2})">Custo (escala log)</text>
+    <text x="${pad.left + innerW / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#1f2328">n (log scale, powers of 2)</text>
+    <text x="14" y="${pad.top + innerH / 2}" text-anchor="middle" font-size="11" fill="#1f2328" transform="rotate(-90 14 ${pad.top + innerH / 2})">Cost (log scale)</text>
   `;
 }
 
